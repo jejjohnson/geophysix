@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.12](https://github.com/jejjohnson/geophysix/compare/v0.0.11...v0.0.12) (2026-12-01)
+
+
+### Features
+
+* **thermo:** geopotential height of each level from the surface up ([#88](https://github.com/jejjohnson/geophysix/issues/88)) ([78ccf83](https://github.com/jejjohnson/geophysix/commit/78ccf83cb1b1578f2415413b314fcdccfbdd38ae))
+
 ## [0.0.11](https://github.com/jejjohnson/geophysix/compare/v0.0.10...v0.0.11) (2026-12-01)
 
 
