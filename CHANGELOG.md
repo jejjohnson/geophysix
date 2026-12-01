@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.11](https://github.com/jejjohnson/geophysix/compare/v0.0.10...v0.0.11) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** pipekit at pipekit-evaluate-v0.4.1, the tag that holds pipekit-evaluate ([#85](https://github.com/jejjohnson/geophysix/issues/85)) ([ba77e10](https://github.com/jejjohnson/geophysix/commit/ba77e10a81bcf07336cf51e03e95b55af5f93f50))
+
 ## [0.0.10](https://github.com/jejjohnson/geophysix/compare/v0.0.9...v0.0.10) (2026-11-26)
 
 
