@@ -38,7 +38,12 @@ TAKES_NO_ARRAYS = {
 
 # Not elementwise: DataArrays need the name of the dimension, see
 # test_dimension_changing.py.
-CHANGES_A_DIMENSION = {"earth.cell_area", "thermo.hypsometric_thickness"}
+CHANGES_A_DIMENSION = {
+    "earth.cell_area",
+    "thermo.hypsometric_height",
+    "thermo.hypsometric_height from the surface",
+    "thermo.hypsometric_thickness",
+}
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -60,6 +65,12 @@ class Call:
             return self.fn
         module, name = self.name.split(" ")[0].split(".")
         return getattr(MODULES[module], name)
+
+
+def _height_from_surface(pressure: Any, temperature: Any) -> Any:
+    return thermo.hypsometric_height(
+        pressure, temperature, surface_pressure=pressure[0] * 1.1, surface_height=50.0
+    )
 
 
 def _convert_ppm_m(column: Any, pressure: Any, temperature: Any) -> Any:
@@ -128,6 +139,8 @@ CALLS = [
     Call("seawater.reduced_gravity", (RHO[:-1], RHO[1:]), rtol=1e-12, rtol32=1e-4),
     Call("thermo.dry_air_density", (P, T)),
     Call("thermo.exner", (P,)),
+    Call("thermo.hypsometric_height", (P, T)),
+    Call("thermo.hypsometric_height from the surface", (P, T), _height_from_surface),
     Call("thermo.hypsometric_thickness", (P, T)),
     Call("thermo.number_density", (P, T)),
     Call("thermo.potential_temperature", (T, P)),

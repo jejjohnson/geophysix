@@ -1,5 +1,5 @@
 """The ideal gas and dry-air thermodynamics: density, virtual and potential
-temperature and its inverse, the Exner function, hypsometric thickness, and
+temperature and its inverse, the Exner function, hypsometric thickness and height, and
 the hydrostatic conversion between pressure and vertical velocity."""
 
 from __future__ import annotations
@@ -303,6 +303,108 @@ def hypsometric_thickness(
     mean_t_v = 0.5 * (t_v[..., :-1] + t_v[..., 1:])
     # Δz_k = (R_d T̄_v / g₀) ln(p_k / p_{k+1})
     return r_d * mean_t_v / g * xp.log(pressure[..., :-1] / pressure[..., 1:])
+
+
+def hypsometric_height(
+    pressure: Any,
+    virtual_temperature: Any,
+    *,
+    surface_pressure: Any = None,
+    surface_height: Any = 0.0,
+    dim: str | None = None,
+    constants: Constants = STANDARD,
+) -> Any:
+    """The geopotential height of each pressure level, from the surface up.
+
+    z_k = z_s + (R_d T_v,0 / g₀) ln(p_s / p_0) + ∑_{j<k} Δz_j
+
+    along the last axis, or along ``dim`` of DataArrays, where Δz_j is the
+    layer thickness of `hypsometric_thickness` and z_s the height of the
+    surface. The first level sits above the surface by the layer from p_s to
+    p_0, taken at that level's virtual temperature. Without ``surface_pressure``
+    the first level is the reference, z_0 = z_s. For an isothermal atmosphere
+    this is the scale-height profile z = (R_d T / g₀) ln(p_s / p) exactly.
+    Levels with p > p_s get negative heights, extrapolated below ground, and a
+    NaN temperature at a level makes it and every level above it NaN. Pressure
+    and ``surface_pressure`` share their units, since only their ratios enter.
+
+    Args:
+        pressure: Pressure p at the N levels, Pa, along the last axis,
+            the surface first.
+        virtual_temperature: Virtual temperature T_v at the same levels, K.
+        surface_pressure: Surface pressure p_s, Pa, with the shape of
+            ``pressure`` less the level axis; ``None`` measures from the
+            first level.
+        surface_height: The height z_s of the surface, m, added to every level;
+            0 gives the height above the surface.
+        dim: The dimension of the levels; needed with DataArrays, and only
+            there.
+        constants: The constants record, for R_d and g₀; ``STANDARD`` by default.
+
+    Returns:
+        z, m, with the shape of ``pressure``. With DataArrays the dimension
+        ``dim`` comes last, without its coordinate.
+
+    Raises:
+        GeophysixError: If DataArrays come without ``dim``, or ``dim`` without
+            DataArrays; if one of the inputs is not a DataArray, or lacks
+            ``dim`` where it should have it.
+
+    Examples:
+        >>> import numpy as np
+        >>> from geophysix.constants import STANDARD
+        >>> from geophysix.thermo import hypsometric_height
+        >>> p = np.array([9e4, 7e4, 5e4])
+        >>> z = hypsometric_height(p, np.full(3, 250.0), surface_pressure=1e5)
+        >>> scale = (
+        ...     STANDARD.dry_air_gas_constant * 250.0 / STANDARD.standard_gravity
+        ... )
+        >>> bool(np.allclose(z, scale * np.log(1e5 / p)))
+        True
+    """
+    given = {
+        "pressure": pressure,
+        "virtual_temperature": virtual_temperature,
+        "surface_pressure": surface_pressure,
+        "surface_height": surface_height,
+    }
+    if any(map(is_dataarray, given.values())):
+        if dim is None:
+            msg = "DataArrays need 'dim', the name of the dimension of the levels"
+            raise GeophysixError(msg)
+        # the surface is a field of the columns, the levels the core dimension
+        core = {"pressure": (dim,), "virtual_temperature": (dim,)}
+        arrays = {k: v for k, v in given.items() if is_dataarray(v)}
+        fixed = {k: v for k, v in given.items() if k not in arrays}
+        return apply_along(
+            lambda **data: hypsometric_height(**data, **fixed, constants=constants),
+            arrays,
+            {k: core.get(k, ()) for k in arrays},
+            output_dims=(dim,),
+        )
+    if dim is not None:
+        msg = f"dim={dim!r} names a dimension of DataArrays; plain arrays have none"
+        raise GeophysixError(msg)
+    surface = [] if surface_pressure is None else [surface_pressure]
+    xp, (pressure, t_v, z_s, *p_s) = floating_inputs(
+        pressure,
+        virtual_temperature,
+        surface_height,
+        *surface,
+        params=(constants.standard_gravity,),
+    )
+    # Δz_j between consecutive levels
+    layers = hypsometric_thickness(pressure, t_v, constants=constants)
+    if p_s:
+        r_d = like(constants.dry_air_gas_constant, pressure, xp)
+        g = like(constants.standard_gravity, pressure, xp)
+        # (R_d T_v,0 / g₀) ln(p_s / p_0), one p_s per column
+        first = r_d * t_v[..., :1] / g * xp.log(p_s[0][..., None] / pressure[..., :1])
+    else:
+        first = xp.zeros_like(pressure[..., :1])
+    # z_k = z_s + the sum of the steps up to level k; z_s is a number or one per column
+    z_s = z_s[..., None] if z_s.ndim else z_s
+    return z_s + xp.cumulative_sum(xp.concat([first, layers], axis=-1), axis=-1)
 
 
 @elementwise()
