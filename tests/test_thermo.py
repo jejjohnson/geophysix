@@ -11,6 +11,7 @@ from geophysix.constants import H2O, STANDARD, Constants
 from geophysix.thermo import (
     dry_air_density,
     exner,
+    hypsometric_height,
     hypsometric_thickness,
     number_density,
     potential_temperature,
@@ -88,6 +89,59 @@ def test_hypsometric_thickness() -> None:
     assert hypsometric_thickness(np.stack([p, p]), np.full((2, 4), 260.0)).shape == (
         2,
         3,
+    )
+
+
+def _xrops_height(p, t_v, p_s, z_s):
+    """xrops's ``hypsometric_height`` for one column, as a loop (the oracle)."""
+    k = STANDARD.dry_air_gas_constant / STANDARD.standard_gravity
+    z = [z_s + k * t_v[0] * np.log(p_s / p[0])]
+    for i in range(len(p) - 1):
+        z.append(z[-1] + k * 0.5 * (t_v[i] + t_v[i + 1]) * np.log(p[i] / p[i + 1]))
+    return np.array(z)
+
+
+def test_hypsometric_height() -> None:
+    rng = np.random.default_rng(7)
+    p = np.sort(rng.uniform(2e4, 9.5e4, (3, 5)), axis=-1)[:, ::-1]
+    t_v = rng.uniform(210.0, 300.0, (3, 5))
+    p_s = rng.uniform(9.6e4, 1.02e5, 3)
+    z_s = rng.uniform(0.0, 800.0, 3)
+    want = np.stack([_xrops_height(*c) for c in zip(p, t_v, p_s, z_s, strict=True)])
+    np.testing.assert_allclose(
+        hypsometric_height(p, t_v, surface_pressure=p_s, surface_height=z_s),
+        want,
+        rtol=1e-13,
+    )
+    # a scalar surface and the default height above it
+    np.testing.assert_allclose(
+        hypsometric_height(p, t_v, surface_pressure=1e5),
+        np.stack([_xrops_height(a, b, 1e5, 0.0) for a, b in zip(p, t_v, strict=True)]),
+        rtol=1e-13,
+    )
+    # without a surface the first level is the reference; the rest is the thickness
+    z = hypsometric_height(p, t_v, surface_height=100.0)
+    np.testing.assert_array_equal(z[..., 0], 100.0)
+    np.testing.assert_allclose(np.diff(z), hypsometric_thickness(p, t_v), rtol=1e-12)
+    # a NaN temperature makes its level and every level above it NaN
+    t_nan = t_v.copy()
+    t_nan[0, 2] = np.nan
+    assert np.isnan(hypsometric_height(p, t_nan, surface_pressure=1e5)[0, 2:]).all()
+    assert np.isfinite(hypsometric_height(p, t_nan, surface_pressure=1e5)[1]).all()
+
+
+def test_hypsometric_height_of_an_isothermal_atmosphere() -> None:
+    # z = H ln(p_s / p), H = R_d T / g₀
+    p = np.array([9e4, 7e4, 3e4, 1e4])
+    scale = STANDARD.dry_air_gas_constant * 260.0 / STANDARD.standard_gravity
+    z = hypsometric_height(p, np.full(4, 260.0), surface_pressure=1e5)
+    np.testing.assert_allclose(z, scale * np.log(1e5 / p), rtol=1e-14)
+    assert z.dtype == np.float64
+    assert (
+        hypsometric_height(
+            p.astype(np.float32), np.full(4, 260.0, np.float32), surface_pressure=1e5
+        ).dtype
+        == np.float32
     )
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 from geophysix._src.thermo.gas import (
     dry_air_density,
     exner,
+    hypsometric_height,
     hypsometric_thickness,
     number_density,
     potential_temperature,
@@ -23,6 +24,7 @@ from geophysix._src.thermo.gas import (
 __all__ = [
     "dry_air_density",
     "exner",
+    "hypsometric_height",
     "hypsometric_thickness",
     "number_density",
     "potential_temperature",

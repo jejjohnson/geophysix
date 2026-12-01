@@ -10,7 +10,7 @@ from _backends import needs_jax
 
 from geophysix import GeophysixError
 from geophysix.earth import cell_area, sphere
-from geophysix.thermo import hypsometric_thickness
+from geophysix.thermo import hypsometric_height, hypsometric_thickness
 
 
 # three levels and three columns, so that a transposed axis is not caught by its length
@@ -140,6 +140,31 @@ def test_areas_refuse_what_cannot_be_named(xr, edges) -> None:
     square = xr.DataArray(np.ones((2, 2)), dims=("a", "b"))
     with pytest.raises(GeophysixError, match="'lat_edges' must have one dimension"):
         cell_area(square, lon, dims=("lat", "lon"))
+
+
+# --- hypsometric_height ---
+
+
+def test_the_height_of_the_levels_with_a_surface_field(
+    xr, pressure, temperature
+) -> None:
+    surface = xr.DataArray([1.01e5, 1.0e5, 0.99e5], {"x": [1, 2, 3]}, ("x",))
+    out = hypsometric_height(
+        pressure, temperature, surface_pressure=surface, surface_height=0.0, dim="level"
+    )
+    assert out.dims == ("x", "level")
+    assert set(out.coords) == {"x"}
+    want = hypsometric_height(P, T.T, surface_pressure=surface.values)
+    np.testing.assert_array_equal(out.values, want)
+
+
+def test_the_height_needs_dim_for_dataarrays_and_only_for_them(
+    pressure, temperature
+) -> None:
+    with pytest.raises(GeophysixError, match="need 'dim'"):
+        hypsometric_height(pressure, temperature)
+    with pytest.raises(GeophysixError, match="plain arrays have none"):
+        hypsometric_height(P, T.T, dim="level")
 
 
 # --- plain arrays ---
