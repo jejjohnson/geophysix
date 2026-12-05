@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.13](https://github.com/jejjohnson/geophysix/compare/v0.0.12...v0.0.13) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** pipekit at pipekit-ops-v0.4.2, for pipekit-train 0.4.0 downstream ([#90](https://github.com/jejjohnson/geophysix/issues/90)) ([cfb24a6](https://github.com/jejjohnson/geophysix/commit/cfb24a6267224a30aa627a5c1e8d46264be9c17e))
+
 ## [0.0.12](https://github.com/jejjohnson/geophysix/compare/v0.0.11...v0.0.12) (2026-12-01)
 
 
