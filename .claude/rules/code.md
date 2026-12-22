@@ -28,7 +28,7 @@ Each foundation brings a rule. Breaking one runs fine on your machine and fails 
 | A hand-written `g = 9.81` | `geophysix.constants.STANDARD.standard_gravity` |
 | A haversine or great-circle distance | `geophysix.earth` (#19) |
 | A Coriolis parameter, `2 Ω sin φ`, or an Earth rotation rate | `geophysix.rotation.coriolis`, `beta`, `beta_plane`; Ω is `earth.rotation_rate` |
-| An ideal-gas law, a virtual or potential temperature (or T from θ), a hypsometric thickness, w from ω | `geophysix.thermo` |
+| An ideal-gas law, a virtual or potential temperature (or T from θ), a hypsometric thickness, w from ω, a (saturation) vapour pressure, a relative humidity | `geophysix.thermo` |
 | A wind speed, a meteorological wind direction, or u and v from them | `geophysix.wind` |
 | A linear sea-water density, buoyancy or reduced gravity | `geophysix.seawater` |
 | A column-unit conversion, `p / (k_B T)`, a dry-air column, a molecules-per-area to mixing-ratio conversion | `geophysix.columns.convert`, `geophysix.thermo.number_density`, `geophysix.columns.dry_air_column`, `mixing_ratio_from_column` |
