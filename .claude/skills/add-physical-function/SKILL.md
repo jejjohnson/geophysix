@@ -5,11 +5,11 @@ description: Add a physical function to a public module of the package — where
 
 # Add a physical function
 
-Read "1. Public functions" and "The public API" under "The contracts" in `AGENTS.md` first; this is the step-by-step.
+Read "1. Public functions" and "The public API" under "The contracts" in `.claude/rules/code.md` first; this is the step-by-step.
 
 ## 1. Make sure it does not exist yet
 
-- Search `docs/api/capabilities.md` for the quantity and its synonyms, and the "Reuse before you write" table in `AGENTS.md`.
+- Search `docs/api/capabilities.md` for the quantity and its synonyms, and the "Reuse before you write" table in `.claude/rules/code.md`.
 - A combination of existing names needs no new function.
 
 ## 2. Pick its home
