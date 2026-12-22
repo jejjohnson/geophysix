@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.14](https://github.com/jejjohnson/geophysix/compare/v0.0.13...v0.0.14) (2026-12-22)
+
+
+### Features
+
+* **thermo:** add vapour pressure, relative humidity and equivalent potential temperature ([#102](https://github.com/jejjohnson/geophysix/issues/102)) ([a8707c9](https://github.com/jejjohnson/geophysix/commit/a8707c9f26569ae7e4d6053f8f69b3d4a8ff8946))
+
 ## [0.0.13](https://github.com/jejjohnson/geophysix/compare/v0.0.12...v0.0.13) (2026-12-05)
 
 
