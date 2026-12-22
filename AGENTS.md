@@ -8,7 +8,7 @@ geophysix is the GeoStack's library of closed-form physical facts about the Eart
 
 People build on a package like this, so **the package is a library of primitives**: new code composes what is here, and anything genuinely new lands where the next person will find and reuse it.
 
-The public API is the set of public modules below; private code lives in `src/geophysix/_src/<module>/`. `src/geophysix/__init__.py` exports only `__version__` and the exceptions. Every module exists; TEOS-10 waits on #34 and saturation vapour pressure on a consumer that needs it.
+The public API is the set of public modules below; private code lives in `src/geophysix/_src/<module>/`. `src/geophysix/__init__.py` exports only `__version__` and the exceptions. Every module exists; TEOS-10 waits on #34.
 
 | Module | Owns |
 |---|---|
@@ -17,7 +17,7 @@ The public API is the set of public modules below; private code lives in `src/ge
 | `constants` | `Constants` (CODATA 2018, standard gravity, the standard atmosphere, dry air) as `STANDARD`, and `Gas` records (`CH4`, `CO2`, `H2O`, `N2O`, `CO`) |
 | `earth` | The Earth's figure, `Ellipsoid` (`WGS84`, `GRS80`) and `sphere` (`SPHERE`, the IUGG mean radius), and the geometry on it |
 | `rotation` | The Coriolis parameter f, its gradient β and the β-plane |
-| `thermo` | The ideal gas, virtual and potential temperature, the Exner function, hypsometric thickness, pressure and vertical velocity |
+| `thermo` | The ideal gas, virtual and potential temperature, the Exner function, hypsometric thickness, pressure and vertical velocity; vapour pressure, relative humidity and equivalent potential temperature |
 | `wind` | The horizontal wind's speed, bearing (`"from"` or `"to"`) and components |
 | `seawater` | The linear equation of state (`LinearEOS`, `LINEAR_EOS`), buoyancy, reduced gravity |
 | `columns` | Column units (`convert`), the dry-air column, mixing ratio ↔ column |
