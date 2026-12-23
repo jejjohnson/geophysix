@@ -346,7 +346,7 @@ A subscript 0 marks a reference value, and a subscript $s$ the surface.
 - The turning at a latitude: $f = 2 \Omega \sin \varphi$
 - The time of one loop: $2 \pi / \vert f \vert$
 - The flat sheet: $f \approx f_0 + \beta (y - y_0)$, with $\beta = 2 \Omega \cos \varphi / M_\varphi$
-- Who feels it: $\mathrm{Ro} = U / (f L)$, and rotation wins when it is well below 1
+- Who feels it: $\mathrm{Ro} = U / (\vert f \vert L)$, and rotation wins when it is well below 1
 - A column keeps $\Pi = (\omega + f) / H$ while nothing rubs or mixes it
 
 **Under the hood.** [`coriolis`](xref:api#geophysix.rotation.coriolis), [`beta`](xref:api#geophysix.rotation.beta) and [`beta_plane`](xref:api#geophysix.rotation.beta_plane). The Rossby number is one division, so the notebook writes it. Notebook 4.4 waits for `potential_vorticity`.
