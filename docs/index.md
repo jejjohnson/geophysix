@@ -33,7 +33,11 @@ uv run poe install
 
 ## Status
 
-Wave 0: the package skeleton and the exception hierarchy ([`GeophysixError`](xref:api#geophysix.GeophysixError)). The public modules are planned; see the [API reference](xref:api#geophysix) for the list.
+The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `seawater` and `columns` are available; the [API reference](xref:api#geophysix) lists every function. Tides, sunlight, the surface layer and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
+
+## Tutorials
+
+[A planet on an envelope](tutorials.md) is the contents of our tutorial series: 28 notebooks on the Earth in formulas you can work by hand, from the weight of the air to a weather balloon and another planet. None of them is written yet, and the page says what each one will teach.
 
 ## Design rules
 

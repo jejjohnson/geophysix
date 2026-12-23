@@ -33,6 +33,7 @@ project:
     '\op': '\mathrm{#1}'
   toc:
     - file: index.md
+    - file: tutorials.md
     - title: Project
       children:
         - file: contributing.md

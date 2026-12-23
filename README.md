@@ -33,7 +33,7 @@ The `jax` and `xarray` extras add those libraries: `pip install "geophysix[jax,x
 
 ## Status
 
-Wave 0: the package skeleton and its exception hierarchy. The public modules `constants`, `earth`, `rotation`, `thermo`, `seawater` and `columns` are planned and built by the feature issues.
+The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `seawater` and `columns` are available, and the [API reference](https://jejjohnson.github.io/geophysix/reference/) lists every function. Tides, sunlight, the surface layer and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
 
 ## Design
 
