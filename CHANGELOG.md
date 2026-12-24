@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.15](https://github.com/jejjohnson/geophysix/compare/v0.0.14...v0.0.15) (2026-12-24)
+
+
+### Features
+
+* **surface_layer:** add the Monin-Obukhov stability functions, u*, 1/L and w* ([#106](https://github.com/jejjohnson/geophysix/issues/106)) ([928d351](https://github.com/jejjohnson/geophysix/commit/928d3514b03bea53688af0c39143594b1ca1cae9)), refs [#80](https://github.com/jejjohnson/geophysix/issues/80)
+
 ## [0.0.14](https://github.com/jejjohnson/geophysix/compare/v0.0.13...v0.0.14) (2026-12-22)
 
 
