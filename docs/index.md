@@ -33,7 +33,7 @@ uv run poe install
 
 ## Status
 
-The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `seawater` and `columns` are available; the [API reference](xref:api#geophysix) lists every function. Tides, sunlight, the surface layer and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
+The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `surface_layer`, `seawater` and `columns` are available; the [API reference](xref:api#geophysix) lists every function. Tides, sunlight and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
 
 ## Tutorials
 

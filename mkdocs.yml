@@ -78,6 +78,7 @@ nav:
   - Thermodynamics: thermo.md
   - Wind: wind.md
   - Columns: columns.md
+  - Surface layer: surface_layer.md
   - Sea water: seawater.md
   - Type aliases: typing.md
   - Exceptions: exceptions.md

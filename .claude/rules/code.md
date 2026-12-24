@@ -30,6 +30,7 @@ Each foundation brings a rule. Breaking one runs fine on your machine and fails 
 | A Coriolis parameter, `2 Ω sin φ`, or an Earth rotation rate | `geophysix.rotation.coriolis`, `beta`, `beta_plane`; Ω is `earth.rotation_rate` |
 | An ideal-gas law, a virtual or potential temperature (or T from θ), a hypsometric thickness, w from ω, a (saturation) vapour pressure, a relative humidity | `geophysix.thermo` |
 | A wind speed, a meteorological wind direction, or u and v from them | `geophysix.wind` |
+| A Monin–Obukhov stability function, a log-law friction velocity, an Obukhov length, a convective velocity, κ = 0.4 | `geophysix.surface_layer`, `STANDARD.von_karman` |
 | A linear sea-water density, buoyancy or reduced gravity | `geophysix.seawater` |
 | A column-unit conversion, `p / (k_B T)`, a dry-air column, a molecules-per-area to mixing-ratio conversion | `geophysix.columns.convert`, `geophysix.thermo.number_density`, `geophysix.columns.dry_air_column`, `mixing_ratio_from_column` |
 | `xp = np if isinstance(x, np.ndarray) else jnp`, or `x.astype(float)` on an input | `namespace_of`, `floating_inputs` from `pipekit_array.arrays` |

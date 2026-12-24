@@ -140,7 +140,7 @@ def test_records_are_pytrees() -> None:
     assert jax.tree_util.tree_unflatten(tree, leaves) == WGS84
     # the gas name is static metadata, not a leaf
     assert jax.tree_util.tree_leaves(CH4) == [CH4.molar_mass]
-    assert len(jax.tree_util.tree_leaves(STANDARD)) == 9
+    assert len(jax.tree_util.tree_leaves(STANDARD)) == 10
 
 
 @needs_jax

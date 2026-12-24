@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from geophysix import columns, earth, rotation, seawater, thermo, wind
+from geophysix import columns, earth, rotation, seawater, surface_layer, thermo, wind
 from geophysix.constants import CH4
 
 
@@ -26,7 +26,7 @@ __all__ = [
 
 MODULES = {
     module.__name__.rsplit(".", 1)[-1]: module
-    for module in (columns, earth, rotation, seawater, thermo, wind)
+    for module in (columns, earth, rotation, seawater, surface_layer, thermo, wind)
 }
 
 # Public functions of numbers and records only.
@@ -105,6 +105,12 @@ COLUMN = np.asarray([1.0, 2.0, 3.0, 4.0])
 U = np.asarray([0.0, 5.0, 3.0, -2.0])
 V = np.asarray([0.0, 0.0, -4.0, 1.0])
 
+# strongly unstable, weakly unstable, neutral and stable air
+STABILITY = np.asarray([-1.0, -0.1, 0.0, 0.2])
+SPEED = np.asarray([1.0, 3.0, 5.0, 8.0])
+FLUX = np.asarray([300.0, 50.0, 0.0, -30.0])
+AIR = np.asarray([1.2, 1.1, 0.7, 0.3])
+
 CALLS = [
     Call("columns.convert (to mass)", (COLUMN,), _convert_mass),
     Call("columns.convert (from ppm m)", (COLUMN, P, T), _convert_ppm_m),
@@ -137,6 +143,24 @@ CALLS = [
     Call("seawater.linear_density", (SEA_T, SALT)),
     Call("seawater.linear_density_anomaly", (SEA_T, SALT), rtol=1e-12),
     Call("seawater.reduced_gravity", (RHO[:-1], RHO[1:]), rtol=1e-12, rtol32=1e-4),
+    Call("surface_layer.convective_velocity", (FLUX, COLUMN * 500.0, T, AIR)),
+    Call(
+        "surface_layer.friction_velocity",
+        (SPEED, COLUMN * 10.0, COLUMN * 0.1, STABILITY / 10.0),
+    ),
+    Call("surface_layer.heat_correction", (STABILITY,)),
+    Call("surface_layer.heat_gradient", (STABILITY,)),
+    Call("surface_layer.inverse_obukhov_length", (SPEED * 0.1, FLUX, T, AIR)),
+    # near ζ = 0 it is a sum of terms of order 1 that cancel
+    Call("surface_layer.momentum_correction", (STABILITY,), rtol=1e-12),
+    Call("surface_layer.momentum_gradient", (STABILITY,)),
+    # rounding grows over the 20 iterations
+    Call(
+        "surface_layer.surface_layer_scales",
+        (SPEED, COLUMN * 10.0, COLUMN * 0.1, FLUX, T, AIR),
+        rtol=1e-12,
+        rtol32=1e-4,
+    ),
     Call("thermo.dry_air_density", (P, T)),
     Call("thermo.equivalent_potential_temperature", (T, P, T - 5.0)),
     Call("thermo.exner", (P,)),
