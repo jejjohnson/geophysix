@@ -4,7 +4,7 @@ Standing instructions for **every** coding agent working in this repository (Cla
 
 ## What this repo is
 
-geophysix is the GeoStack's library of closed-form physical facts about the Earth, its air and its sea water: constants, the ellipsoid and the sphere, rotation, thermodynamics, the wind, the sea-water equation of state and column units. It is GeoNumerics tier 0, written once in the Python array API standard, so it runs on NumPy, JAX, CuPy, torch, dask and any other array-API library, and on xarray.
+geophysix is the GeoStack's library of closed-form physical facts about the Earth, its air and its sea water: constants, the ellipsoid and the sphere, rotation, thermodynamics, the wind, the surface layer, the sea-water equation of state and column units. It is GeoNumerics tier 0, written once in the Python array API standard, so it runs on NumPy, JAX, CuPy, torch, dask and any other array-API library, and on xarray.
 
 People build on a package like this, so **the package is a library of primitives**: new code composes what is here, and anything genuinely new lands where the next person will find and reuse it.
 
@@ -19,6 +19,7 @@ The public API is the set of public modules below; private code lives in `src/ge
 | `rotation` | The Coriolis parameter f, its gradient β and the β-plane |
 | `thermo` | The ideal gas, virtual and potential temperature, the Exner function, hypsometric thickness, pressure and vertical velocity; vapour pressure, relative humidity and equivalent potential temperature |
 | `wind` | The horizontal wind's speed, bearing (`"from"` or `"to"`) and components |
+| `surface_layer` | Monin–Obukhov similarity: the Businger–Dyer stability functions, u*, 1/L, w* and the coupled solve |
 | `seawater` | The linear equation of state (`LinearEOS`, `LINEAR_EOS`), buoyancy, reduced gravity |
 | `columns` | Column units (`convert`), the dry-air column, mixing ratio ↔ column |
 

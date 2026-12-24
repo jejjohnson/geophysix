@@ -15,7 +15,7 @@
 
 Physical constants, Earth geometry and atmospheric state, on any array library.
 
-geophysix is the GeoStack's library of closed-form physical facts about the Earth, its air and its sea water: constants, the ellipsoid and the sphere, rotation, thermodynamics, the wind, the sea-water equation of state and column units. It is GeoNumerics tier 0 and imports nothing from the rest of the stack but the array backend of pipekit-array.
+geophysix is the GeoStack's library of closed-form physical facts about the Earth, its air and its sea water: constants, the ellipsoid and the sphere, rotation, thermodynamics, the wind, the surface layer, the sea-water equation of state and column units. It is GeoNumerics tier 0 and imports nothing from the rest of the stack but the array backend of pipekit-array.
 
 The formulas are written in the [Python array API standard](https://data-apis.org/array-api/latest/): NumPy in gives NumPy out, and JAX, torch, CuPy or dask arrays give the same back, on the same device. An xarray DataArray gives a DataArray back, aligned by dimension name. No array library but NumPy is imported unless you pass its arrays.
 
@@ -33,7 +33,7 @@ The `jax` and `xarray` extras add those libraries: `pip install "geophysix[jax,x
 
 ## Status
 
-The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `seawater` and `columns` are available, and the [API reference](https://jejjohnson.github.io/geophysix/reference/) lists every function. Tides, sunlight, the surface layer and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
+The public modules `constants`, `earth`, `rotation`, `thermo`, `wind`, `surface_layer`, `seawater` and `columns` are available, and the [API reference](https://jejjohnson.github.io/geophysix/reference/) lists every function. Tides, sunlight and a nonlinear equation of state for sea water are planned in the [issues](https://github.com/jejjohnson/geophysix/issues).
 
 ## Design
 

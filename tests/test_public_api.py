@@ -24,6 +24,7 @@ SUBMODULES = [
     "exceptions",
     "rotation",
     "seawater",
+    "surface_layer",
     "thermo",
     "wind",
 ]

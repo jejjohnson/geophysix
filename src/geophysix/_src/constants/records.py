@@ -15,10 +15,10 @@ class Constants:
     """One convention's physical constants, SI throughout.
 
     The defaults are CODATA 2018 for the exact constants (k_B, N_A, h, c),
-    standard gravity g₀, the standard atmosphere's p₀ and T₀, and the dry-air values
-    used across the stack. Derived values (R, R_d, κ) are properties, never
-    stored, so they cannot drift from their parts. A caller that wants
-    another convention builds its own record and passes it in.
+    standard gravity g₀, the standard atmosphere's p₀ and T₀, the dry-air values
+    used across the stack, and the von Kármán constant. Derived values (R, R_d,
+    κ) are properties, never stored, so they cannot drift from their parts. A
+    caller that wants another convention builds its own record and passes it in.
 
     Attributes:
         boltzmann: Boltzmann constant k_B, J K⁻¹ (exact).
@@ -32,6 +32,8 @@ class Constants:
             c_p, J kg⁻¹ K⁻¹.
         standard_temperature: The International Standard Atmosphere's
             sea-level temperature T₀, K.
+        von_karman: The von Kármán constant κ_vK of the logarithmic wind
+            profile, dimensionless.
 
     Examples:
         >>> import math
@@ -54,6 +56,7 @@ class Constants:
     dry_air_molar_mass: float = 0.0289644
     dry_air_heat_capacity: float = 1004.5
     standard_temperature: float = 288.15
+    von_karman: float = 0.4
 
     @property
     def gas_constant(self) -> float:
