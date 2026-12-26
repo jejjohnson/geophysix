@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.16](https://github.com/jejjohnson/geophysix/compare/v0.0.15...v0.0.16) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** pipekit at pipekit-array-v0.3.6, the tag geotoolz uses ([#108](https://github.com/jejjohnson/geophysix/issues/108)) ([577e6cc](https://github.com/jejjohnson/geophysix/commit/577e6cc2616c25e63617d1d49fe2cd2777a56f43))
+
 ## [0.0.15](https://github.com/jejjohnson/geophysix/compare/v0.0.14...v0.0.15) (2026-12-24)
 
 
