@@ -42,6 +42,7 @@ CHANGES_A_DIMENSION = {
     "earth.cell_area",
     "thermo.hypsometric_height",
     "thermo.hypsometric_height from the surface",
+    "thermo.hypsometric_height over ground",
     "thermo.hypsometric_thickness",
 }
 
@@ -70,6 +71,12 @@ class Call:
 def _height_from_surface(pressure: Any, temperature: Any) -> Any:
     return thermo.hypsometric_height(
         pressure, temperature, surface_pressure=pressure[0] * 1.1, surface_height=50.0
+    )
+
+
+def _height_over_high_ground(pressure: Any, temperature: Any) -> Any:
+    return thermo.hypsometric_height(
+        pressure, temperature, surface_pressure=pressure[1] * 0.98
     )
 
 
@@ -166,6 +173,7 @@ CALLS = [
     Call("thermo.exner", (P,)),
     Call("thermo.hypsometric_height", (P, T)),
     Call("thermo.hypsometric_height from the surface", (P, T), _height_from_surface),
+    Call("thermo.hypsometric_height over ground", (P, T), _height_over_high_ground),
     Call("thermo.hypsometric_thickness", (P, T)),
     Call("thermo.number_density", (P, T)),
     Call("thermo.potential_temperature", (T, P)),

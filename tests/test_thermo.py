@@ -145,6 +145,61 @@ def test_hypsometric_height_of_an_isothermal_atmosphere() -> None:
     )
 
 
+def test_hypsometric_height_over_high_ground() -> None:
+    """With p_s < p_0 the levels above ground are measured from p_s.
+
+    T_v = 220 + 6 ln(p / 100) K is linear in ln p, so the trapezoid of the layers is
+    exact and z(p) = (R_d / g₀) (x_s − x)(T_v(x_s) + T_v(x)) / 2, x = ln p.
+    """
+    p = np.array([1e5, 9.25e4, 8.5e4, 7e4, 5e4])
+    p_s = np.array([1.02e5, 1e5, 9.6e4, 8.5e4, 6.1e4])  # the last three underground
+
+    def profile(pressure):
+        return 220.0 + 6.0 * np.log(pressure / 100.0)
+
+    columns = np.broadcast_to(p, (5, 5))
+    z = hypsometric_height(
+        columns, profile(columns), surface_pressure=p_s, surface_height=1500.0
+    )
+    k = STANDARD.dry_air_gas_constant / STANDARD.standard_gravity
+    # below the first level T_v is that level's, by definition
+    t_s = profile(np.minimum(p_s, p[0]))[:, None]
+    want = 0.5 * k * np.log(np.minimum(p_s, p[0])[:, None] / p) * (t_s + profile(p))
+    want[0] += k * profile(p[0]) * np.log(p_s[0] / p[0])
+    np.testing.assert_allclose(z, 1500.0 + want, rtol=1e-12)
+    # p_s at a level puts that level on the ground
+    np.testing.assert_allclose(z[3, 2], 1500.0, rtol=1e-13)
+
+
+def test_hypsometric_height_above_the_last_level() -> None:
+    # isothermal: z = H ln(p_s / p) wherever p_s is, repeated levels included
+    p = np.array([9e4, 7e4, 7e4, 5e4])
+    scale = STANDARD.dry_air_gas_constant * 260.0 / STANDARD.standard_gravity
+    z = hypsometric_height(p, np.full(4, 260.0), surface_pressure=4e4)
+    np.testing.assert_allclose(z, scale * np.log(4e4 / p), rtol=1e-13)
+    assert np.isnan(
+        hypsometric_height(p, np.full(4, 260.0), surface_pressure=np.nan)
+    ).all()
+
+
+@needs_jax
+def test_gradient_of_hypsometric_height_over_high_ground() -> None:
+    import jax
+
+    p, t_v = np.array([1e5, 8.5e4, 7e4]), np.array([290.0, 280.0, 268.0])
+
+    def top(p_s, t):
+        return hypsometric_height(p, t, surface_pressure=p_s)[-1]
+
+    with jax.enable_x64(True):
+        for p_s in (1.01e5, 8e4, 6e4):
+            d_p, d_t = jax.grad(top, argnums=(0, 1))(p_s, jax.numpy.asarray(t_v))
+            np.testing.assert_allclose(
+                d_p, (top(p_s + 1.0, t_v) - top(p_s - 1.0, t_v)) / 2.0, rtol=1e-6
+            )
+            assert np.isfinite(d_t).all()
+
+
 # --- temperature from potential temperature ---
 
 RNG = np.random.default_rng(3)
