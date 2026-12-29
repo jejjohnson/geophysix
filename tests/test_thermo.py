@@ -192,12 +192,16 @@ def test_gradient_of_hypsometric_height_over_high_ground() -> None:
         return hypsometric_height(p, t, surface_pressure=p_s)[-1]
 
     with jax.enable_x64(True):
-        for p_s in (1.01e5, 8e4, 6e4):
+        # 8.5e4 and 7e4 are levels
+        for p_s in (1.01e5, 8.5e4, 8e4, 7e4, 6e4):
             d_p, d_t = jax.grad(top, argnums=(0, 1))(p_s, jax.numpy.asarray(t_v))
             np.testing.assert_allclose(
                 d_p, (top(p_s + 1.0, t_v) - top(p_s - 1.0, t_v)) / 2.0, rtol=1e-6
             )
-            assert np.isfinite(d_t).all()
+            # z is linear in T_v
+            np.testing.assert_allclose(
+                d_t, [top(p_s, unit) for unit in np.eye(3)], rtol=1e-12, atol=1e-12
+            )
 
 
 # --- temperature from potential temperature ---

@@ -314,8 +314,9 @@ def _integral_up_to(p_s: Any, pressure: Any, t_v: Any, xp: Any) -> Any:
     """
     bottom, top = pressure[..., :-1], pressure[..., 1:]
     t_bottom, t_top = t_v[..., :-1], t_v[..., 1:]
-    # s = ln(p_k / p), with p = p_s held inside the layer
-    end = xp.where(p_s > top, p_s, top)
+    # s = ln(p_k / p), with p = p_s held inside the layer; >= gives a p_s at a
+    # level its gradient
+    end = xp.where(p_s >= top, p_s, top)
     crossed = end < bottom
     part = xp.where(crossed, xp.log(bottom / xp.where(crossed, end, bottom)), 0.0)
     # d = ln(p_k / p_{k+1}), kept off zero for repeated levels
