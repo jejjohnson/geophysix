@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.17](https://github.com/jejjohnson/geophysix/compare/v0.0.16...v0.0.17) (2026-12-29)
+
+
+### Bug Fixes
+
+* **thermo:** measure hypsometric height from the surface over high ground ([#110](https://github.com/jejjohnson/geophysix/issues/110)) ([a95e9a5](https://github.com/jejjohnson/geophysix/commit/a95e9a5f0169a03421a8f37d7acdd8077acc0b80))
+
 ## [0.0.16](https://github.com/jejjohnson/geophysix/compare/v0.0.15...v0.0.16) (2026-12-26)
 
 
