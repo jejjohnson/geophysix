@@ -305,6 +305,33 @@ def hypsometric_thickness(
     return r_d * mean_t_v / g * xp.log(pressure[..., :-1] / pressure[..., 1:])
 
 
+def _integral_up_to(p_s: Any, pressure: Any, t_v: Any, xp: Any) -> Any:
+    """∫ T_v d ln p from p_s < p_0 to the first level p_0, T_v linear in ln p.
+
+    The mean T_v of a part of a layer is that of the layer's straight line, so
+    p_s at a level gives the sum of the layers below it exactly. Above the last
+    level T_v is constant.
+    """
+    bottom, top = pressure[..., :-1], pressure[..., 1:]
+    t_bottom, t_top = t_v[..., :-1], t_v[..., 1:]
+    # s = ln(p_k / p), with p = p_s held inside the layer; >= gives a p_s at a
+    # level its gradient
+    end = xp.where(p_s >= top, p_s, top)
+    crossed = end < bottom
+    part = xp.where(crossed, xp.log(bottom / xp.where(crossed, end, bottom)), 0.0)
+    # d = ln(p_k / p_{k+1}), kept off zero for repeated levels
+    depth = xp.log(bottom / top)
+    depth = xp.where(crossed, depth, xp.ones_like(depth))
+    # s (T_v,k + s/(2d) (T_v,k+1 − T_v,k))
+    layer = part * (t_bottom + 0.5 * part / depth * (t_top - t_bottom))
+    inside = xp.sum(xp.where(crossed, layer, 0.0), axis=-1, keepdims=True)
+    # T_v,N ln(p_N / p_s), when p_s lies above the last level
+    last = pressure[..., -1:]
+    beyond = p_s < last
+    tail = t_v[..., -1:] * xp.log(last / xp.where(beyond, p_s, last))
+    return inside + xp.where(beyond, tail, 0.0)
+
+
 def hypsometric_height(
     pressure: Any,
     virtual_temperature: Any,
@@ -316,16 +343,20 @@ def hypsometric_height(
 ) -> Any:
     """The geopotential height of each pressure level, from the surface up.
 
-    z_k = z_s + (R_d T_v,0 / g₀) ln(p_s / p_0) + ∑_{j<k} Δz_j
+    z_k = z_s − h_s + ∑_{j<k} Δz_j,  h_s = (R_d / g₀) ∫_{p_s}^{p_0} T_v d ln p
 
     along the last axis, or along ``dim`` of DataArrays, where Δz_j is the
-    layer thickness of `hypsometric_thickness` and z_s the height of the
-    surface. The first level sits above the surface by the layer from p_s to
-    p_0, taken at that level's virtual temperature. Without ``surface_pressure``
+    layer thickness of `hypsometric_thickness`, z_s the height of the
+    surface and h_s the height of p_s above the first level. T_v is linear in
+    ln p between the levels, as in Δz_j, and constant outside them, so with
+    p_s ≥ p_0 the first level sits (R_d T_v,0 / g₀) ln(p_s / p_0) above the
+    surface. Without ``surface_pressure``
     the first level is the reference, z_0 = z_s. For an isothermal atmosphere
     this is the scale-height profile z = (R_d T / g₀) ln(p_s / p) exactly.
-    Levels with p > p_s get negative heights, extrapolated below ground, and a
-    NaN temperature at a level makes it and every level above it NaN. Pressure
+    Over high ground p_s < p_0: the levels with p > p_s lie underground, get
+    heights below z_s, and the levels above are measured from p_s. A NaN
+    temperature at a level makes it and every level above it NaN, and the whole
+    column NaN when that level is underground or the first one above p_s. Pressure
     and ``surface_pressure`` share their units, since only their ratios enter.
 
     Args:
@@ -398,8 +429,12 @@ def hypsometric_height(
     if p_s:
         r_d = like(constants.dry_air_gas_constant, pressure, xp)
         g = like(constants.standard_gravity, pressure, xp)
-        # (R_d T_v,0 / g₀) ln(p_s / p_0), one p_s per column
-        first = r_d * t_v[..., :1] / g * xp.log(p_s[0][..., None] / pressure[..., :1])
+        # one p_s per column
+        p_s = p_s[0][..., None]
+        # −h_s for p_s ≥ p_0: (R_d T_v,0 / g₀) ln(p_s / p_0)
+        above_ground = r_d * t_v[..., :1] / g * xp.log(p_s / pressure[..., :1])
+        underground = r_d / g * _integral_up_to(p_s, pressure, t_v, xp)
+        first = xp.where(p_s < pressure[..., :1], -underground, above_ground)
     else:
         first = xp.zeros_like(pressure[..., :1])
     # z_k = z_s + the sum of the steps up to level k; z_s is a number or one per column
